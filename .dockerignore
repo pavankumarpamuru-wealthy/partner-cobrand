@@ -1,0 +1,16 @@
+.git
+.gitignore
+.dockerignore
+docs
+*.mp4
+*.mov
+# ...except the bundled branding master, which must ship in the image
+!assets/videos/branding_master.mp4
+__pycache__
+*.pyc
+.venv
+venv
+env
+.env
+.DS_Store
+README.md

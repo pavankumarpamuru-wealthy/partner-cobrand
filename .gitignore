@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+
+# Local media / render artifacts (inputs and outputs are fetched/PUT at runtime)
+*.mp4
+*.mov
+# ...but the bundled branding master IS part of the code
+!assets/videos/branding_master.mp4
+
+# Secrets / local config
+.env
+*.local
+
+# OS
+.DS_Store
+.idea/

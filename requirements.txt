@@ -1,0 +1,4 @@
+functions-framework>=3.5
+Pillow>=10.1
+fontTools>=4.47
+requests>=2.31
