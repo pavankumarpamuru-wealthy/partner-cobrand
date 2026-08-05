@@ -168,15 +168,32 @@ def build_encode_settings(encode):
 
 
 def build_sources(inputs):
-    """Pass the presigned URLs straight through. The source video is streamed
-    by ffmpeg and the logo is fetched into memory by the overlay -- nothing is
-    downloaded to disk. The branding master is the bundled asset, not an input.
+    """Pass the presigned URLs through. The source video is streamed by ffmpeg
+    and the logo is fetched into memory by the overlay -- nothing is downloaded
+    to disk. The branding master is the bundled asset, not an input.
     """
     return VideoSources(
-        main_video=inputs["main_video_url"],
+        main_video=absolute_url(inputs["main_video_url"]),
         branding_master=BRANDING_MASTER_PATH,
-        logo=inputs.get("logo_url") or None,
+        logo=absolute_url(inputs.get("logo_url")) or None,
     )
+
+
+def absolute_url(value):
+    """Normalise a scheme-less host+path ('dcdn.wlthy.in/...') to https.
+
+    The caller sends CDN urls without a scheme, by contract -- so this is the
+    normal path, not a fallback. ffmpeg reads a scheme-less string as a local
+    *file* path, so without this the render dies on "No such file or
+    directory" and the http reconnect options are never applied either.
+    """
+    if not value or value.startswith(("http://", "https://", "/", ".")):
+        return value
+    host = value.split("/", 1)[0]
+    if "." not in host:  # not a hostname -- a relative local path, leave it
+        return value
+    logger.info("input url has no scheme, resolving as https: %s", value)
+    return f"https://{value}"
 
 
 def upload_output(video_bytes, put_url, output_name):

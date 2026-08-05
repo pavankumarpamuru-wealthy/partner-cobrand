@@ -36,8 +36,15 @@ docs/             the architecture decision record
 
 ## Inputs
 
-The **source video** and **logo** are per-request **presigned `http(s)` URLs**
-(a local path also works, for the CLI). **Nothing is downloaded to disk:**
+The **source video** and **logo** are per-request **presigned URLs** (a local
+path also works, for the CLI). The caller sends these **without a scheme**
+(`dcdn.wlthy.in/public/wcdn/<id>/video.mp4`), so `absolute_url` in `app.py`
+resolves a bare host+path to `https://` before anything touches it — ffmpeg
+would otherwise read the string as a local *file* path and fail with
+`No such file or directory`, and would skip the reconnect options too.
+Absolute URLs and local paths pass through untouched.
+
+**Nothing is downloaded to disk:**
 
 - the **source video is streamed into ffmpeg** straight from its presigned URL
   (with reconnect-on-drop for long encodes), and

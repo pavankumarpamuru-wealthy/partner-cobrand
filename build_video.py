@@ -215,7 +215,17 @@ def probe(path):
         text=True,
     )
     if result.returncode != 0:
-        raise VideoBuildError(f"ffprobe failed on {path}:\n{result.stderr}")
+        hint = ""
+        if not is_remote(path) and not os.path.exists(path):
+            # A scheme-less url ('dcdn.wlthy.in/...') is read as a file path,
+            # so ffprobe reports a missing file rather than a bad url.
+            hint = (
+                "\nThis is not an existing local file and has no http(s) "
+                "scheme -- if it is meant to be a url, its scheme is missing."
+            )
+        raise VideoBuildError(
+            f"ffprobe failed on {path}:\n{result.stderr}{hint}"
+        )
     info = json.loads(result.stdout)
     stream_kinds = {stream["codec_type"] for stream in info.get("streams", [])}
     return {
